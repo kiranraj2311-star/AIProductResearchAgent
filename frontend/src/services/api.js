@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8001'
 
 const TOKEN_KEY = 'researchai_token'
 const USER_KEY = 'researchai_user'
@@ -41,7 +41,7 @@ async function apiRequest(path, options = {}) {
       headers,
     })
   } catch {
-    throw new Error('Cannot reach backend at http://127.0.0.1:8000. Make sure FastAPI is running.')
+    throw new Error(`Cannot reach backend at ${API_BASE}. Make sure FastAPI is running.`)
   }
 
   if (response.status === 401 && path !== '/api/auth/login' && path !== '/api/auth/register') {

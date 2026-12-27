@@ -14,6 +14,7 @@ from routes.comparisons import router as comparisons_router
 from routes.products import router as products_router
 from services.ai_service import generate_comparison
 from services.llm_service import flush_langfuse, get_groq_config, get_langfuse_config
+from services.metrics import register_metrics
 
 load_dotenv()
 
@@ -48,7 +49,9 @@ app.include_router(auth_router)
 app.include_router(products_router)
 app.include_router(comparisons_router)
 
-# Prometheus monitoring: exposes request count, duration, exact status codes & errors at /metrics
+# Prometheus monitoring: exposes request count, duration, exact status codes, errors
+# and custom ResearchAI app/DB/user metrics at the single /metrics endpoint.
+register_metrics()
 Instrumentator(
     should_group_status_codes=False,
     should_ignore_untemplated=True,
@@ -76,7 +79,7 @@ def home():
         "groq_enabled": groq_cfg["configured"],
         "groq_model": groq_cfg["model"],
         "langfuse_enabled": lf_cfg["configured"],
-        "docs_url": "http://127.0.0.1:8000/docs",
+        "docs_url": "http://127.0.0.1:8001/docs",
     }
 
 

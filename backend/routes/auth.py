@@ -1,10 +1,19 @@
 """Authentication routes: register, login, profile check."""
 
+from typing import Optional
+
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from database import get_db, utc_now
 from models.schemas import LoginRequest, RegisterRequest
-from services.security import create_access_token, get_current_user, hash_password, verify_password
+from services.metrics import record_user_activity, remove_user_activity
+from services.security import (
+    create_access_token,
+    get_current_user,
+    get_optional_user,
+    hash_password,
+    verify_password,
+)
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
@@ -26,6 +35,7 @@ def register_user(payload: RegisterRequest):
         )
         user_id = cursor.lastrowid
 
+    record_user_activity(user_id)
     token = create_access_token(user_id=user_id, email=email, name=payload.name.strip())
     return {
         "access_token": token,
@@ -51,6 +61,7 @@ def login_user(payload: LoginRequest):
             detail="Invalid email or password. Try the Demo Account or register a new user.",
         )
 
+    record_user_activity(user["id"])
     token = create_access_token(user_id=user["id"], email=user["email"], name=user["name"])
     return {
         "access_token": token,
@@ -77,5 +88,7 @@ def get_me(current_user: dict = Depends(get_current_user)):
 
 
 @router.post("/logout")
-def logout_user():
+def logout_user(current_user: Optional[dict] = Depends(get_optional_user)):
+    if current_user:
+        remove_user_activity(current_user["id"])
     return {"message": "Signed out successfully."}

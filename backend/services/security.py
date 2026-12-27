@@ -89,8 +89,11 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(securit
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired session token. Please log in again.",
         )
+    user_id = int(payload["sub"])
+    from services.metrics import record_user_activity
+    record_user_activity(user_id)
     return {
-        "id": int(payload["sub"]),
+        "id": user_id,
         "email": payload["email"],
         "name": payload["name"],
     }
@@ -102,8 +105,11 @@ def get_optional_user(credentials: HTTPAuthorizationCredentials = Depends(securi
     payload = decode_access_token(credentials.credentials)
     if not payload:
         return None
+    user_id = int(payload["sub"])
+    from services.metrics import record_user_activity
+    record_user_activity(user_id)
     return {
-        "id": int(payload["sub"]),
+        "id": user_id,
         "email": payload["email"],
         "name": payload["name"],
     }

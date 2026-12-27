@@ -1,0 +1,22 @@
+# Prometheus configuration for ResearchAI (Windows, no Docker)
+# Run with: prometheus.exe --config.file="D:\fsd-2\AIProductResearchAgent\monitoring\prometheus.yml"
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Monitor Prometheus itself
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Monitor the existing ResearchAI FastAPI backend
+  - job_name: "researchai-backend"
+    metrics_path: "/metrics"
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["127.0.0.1:8001"]
+        labels:
+          application: "researchai"
+          environment: "local-windows"
